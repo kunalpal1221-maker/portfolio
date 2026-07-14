@@ -1,0 +1,130 @@
+/* components.css — reusable UI atoms */
+
+/* ---- custom cursor ---- */
+.cursor-dot, .cursor-ring {
+  position: fixed; top: 0; left: 0; z-index: 100;
+  pointer-events: none; border-radius: 50%;
+  /* positioning + centering handled together in JS via transform */
+  mix-blend-mode: screen;
+}
+.cursor-dot { width: 7px; height: 7px; background: var(--key); }
+.cursor-ring {
+  width: 34px; height: 34px; border: 1px solid var(--accent);
+  transition: width 0.25s var(--ease-out), height 0.25s var(--ease-out), background 0.25s, border-color 0.3s;
+}
+body.cursor-hover .cursor-ring {
+  width: 54px; height: 54px; background: var(--accent-soft); border-color: var(--key);
+}
+/* hide native cursor only when custom one is active */
+body.has-cursor, body.has-cursor a, body.has-cursor button { cursor: none; }
+@media (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+
+/* ---- buttons ---- */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 0.6em;
+  padding: 0.85em 1.6em;
+  font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.08em;
+  border-radius: 999px;
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s, background 0.3s, color 0.3s;
+}
+.btn--key {
+  background: var(--key); color: #201200; font-weight: 600;
+  box-shadow: 0 0 0 0 rgba(255, 178, 90, 0.5);
+}
+.btn--key:hover { box-shadow: 0 8px 30px -6px var(--key); transform: translateY(-2px); }
+.btn--ghost { border: 1px solid var(--panel-brd); color: var(--paper); }
+.btn--ghost:hover { border-color: var(--accent); box-shadow: 0 0 24px -8px var(--accent); }
+
+/* ---- magnetic wrapper ---- */
+.magnetic { display: inline-block; will-change: transform; }
+
+/* ---- pills / tags ---- */
+.pill {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.35em 0.85em; border-radius: 999px;
+  font-family: var(--font-mono); font-size: var(--step--1);
+  border: 1px solid var(--panel-brd); background: var(--panel);
+  color: var(--muted);
+}
+.pill--live { color: var(--accent); border-color: var(--accent); }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.pill .dot.pulse { animation: pulse 2s var(--ease-io) infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+.tags { display: flex; flex-wrap: wrap; gap: 0.5em; }
+
+/* ---- glow card ---- */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--panel-brd);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.35s, box-shadow 0.35s, transform 0.35s var(--ease-out);
+}
+.card:hover { border-color: var(--accent); box-shadow: 0 20px 50px -20px var(--accent); }
+
+/* ---- 3D tilt + glare (added by tilt.js on fine pointers) ---- */
+.card.tilt {
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  /* short linear transform smoothing — long eases make the tilt swim */
+  transition: border-color 0.35s, box-shadow 0.35s, transform 0.09s linear;
+}
+.card.tilt::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.08), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.card.tilt:hover::after { opacity: 1; }
+
+/* ---- letterbox bars (Act III filmstrip) ---- */
+.letterbox {
+  position: fixed; left: 0; right: 0; height: 5.5vh;
+  background: #000; z-index: 60; pointer-events: none;
+  transition: transform 0.9s var(--ease-io);
+}
+.letterbox--top { top: 0; transform: translateY(-101%); }
+.letterbox--bottom { bottom: 0; transform: translateY(101%); }
+body.is-boxed .letterbox--top,
+body.is-boxed .letterbox--bottom { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .letterbox { display: none; } }
+
+/* ---- act slate ("ACT III — THE WORK", flashed by cinema.js) ---- */
+.act-slate {
+  position: fixed; right: clamp(1.2rem, 4vw, 3.5rem); bottom: 9vh;
+  z-index: 50; pointer-events: none;
+  font-family: var(--font-mono); font-size: var(--step--1);
+  letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--accent); text-shadow: 0 0 18px var(--accent-soft);
+  opacity: 0;
+}
+
+/* ---- stats ---- */
+.stats { display: flex; gap: clamp(1.5rem, 4vw, 3rem); flex-wrap: wrap; }
+.stat__num {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: var(--step-2); line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+.stat__label { font-family: var(--font-mono); font-size: var(--step--1); color: var(--muted); letter-spacing: 0.04em; }
+
+/* ---- reveal (scroll entrance) ----
+   No CSS hiding here: GSAP ScrollTrigger (ui/reveal.js) scrubs these in.
+   A transition on opacity/transform would fight GSAP's per-frame writes,
+   and visible-by-default means reduced-motion / JS failure still reads. */
+
+/* ---- debug overlay ---- */
+.debug {
+  position: fixed; right: 10px; bottom: 10px; z-index: 200;
+  font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
+  color: #9be7d8; background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(155, 231, 216, 0.3); border-radius: 8px;
+  padding: 8px 12px; pointer-events: none; white-space: pre;
+}

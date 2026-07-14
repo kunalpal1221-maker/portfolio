@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Kunal Pal — AI/ML Engineer</title>
+  <meta name="description" content="Kunal Pal — AI/ML Engineer building end-to-end intelligent systems across machine learning, generative AI, NLP and deep learning. Based in Indore, India." />
+  <meta name="author" content="Kunal Pal" />
+  <meta name="theme-color" content="#05060B" />
+
+  <!-- Open Graph / social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Kunal Pal — AI/ML Engineer" />
+  <meta property="og:description" content="Cinematic portfolio of Kunal Pal — AI/ML engineer. Signal, out of the noise." />
+  <meta property="og:image" content="assets/portrait.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Favicon: spotlight emoji -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A6%3C/text%3E%3C/svg%3E" />
+
+  <!-- Fonts (self-contained web app, no CSP restriction) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <noscript>
+    <div style="padding:2rem;color:#f1f5f9;font-family:sans-serif">
+      This portfolio uses interactive motion. Please enable JavaScript. —
+      <a href="mailto:Kunalpal1221@gmail.com" style="color:#FFB25A">Kunalpal1221@gmail.com</a>
+    </div>
+  </noscript>
+
+  <!-- ===== fixed background stack ===== -->
+  <div class="bg-gradient" aria-hidden="true"></div>
+  <div class="bg-shader" aria-hidden="true"></div>
+  <canvas id="webgl" aria-hidden="true"></canvas>
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <!-- ===== custom cursor ===== -->
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+
+  <!-- ===== sprocket rail nav ===== -->
+  <nav class="rail" aria-label="Section navigation">
+    <span class="rail__brand">KUNAL&nbsp;PAL</span>
+    <div class="rail__holes" id="rail-holes"><!-- filled by rail.js --></div>
+    <span class="rail__brand">SCROLL</span>
+  </nav>
+
+  <!-- ===== the five acts ===== -->
+  <div class="shell">
+    <main>
+      <!-- ACT I — HOOK -->
+      <section class="act" id="act-hook" data-act="hook" aria-label="Introduction">
+        <div class="wrap">
+          <div class="hero">
+            <p class="eyebrow hero__kicker" id="hero-kicker"></p>
+            <h1 class="hero__title" id="hero-title" aria-label=""></h1>
+            <p class="hero__role" id="hero-role"></p>
+            <p class="hero__tagline" id="hero-tagline"></p>
+            <div class="hero__cta" id="hero-cta"></div>
+          </div>
+          <div class="hero__portrait-hint" aria-hidden="true"></div>
+        </div>
+        <div class="scroll-cue" aria-hidden="true">scroll</div>
+      </section>
+
+      <!-- ACT II — WHO I AM -->
+      <section class="act" id="act-about" data-act="about" aria-label="About">
+        <div class="wrap cols">
+          <div class="reveal">
+            <p class="eyebrow">01 — Who I Am</p>
+            <h2 class="display" id="about-heading" style="font-size:var(--step-2);margin:0.6rem 0 1rem"></h2>
+            <div class="bio" id="about-bio"></div>
+            <div class="stats about__stats" id="about-stats"></div>
+          </div>
+          <div class="reveal">
+            <div class="card about__panel" id="about-panel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT III — THE WORK (tall section + sticky pin = horizontal reel) -->
+      <section class="act act--pin" id="act-work" data-act="work" aria-label="Selected work">
+        <div class="work-pin">
+          <div class="wrap reel">
+            <div class="reel__head reveal">
+              <div>
+                <p class="eyebrow">02 — The Work</p>
+                <h2 class="display" style="font-size:var(--step-2);margin-top:0.5rem">Selected work</h2>
+              </div>
+              <span class="reel__count" id="reel-count"></span>
+            </div>
+            <div class="reel__track" id="reel-track"><!-- filled by act3 --></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT IV — SKILLS & PROCESS -->
+      <section class="act" id="act-skills" data-act="skills" aria-label="Skills and process">
+        <div class="wrap">
+          <div class="reveal">
+            <p class="eyebrow">03 — Skills &amp; Process</p>
+            <h2 class="display" style="font-size:var(--step-2);margin:0.5rem 0">A constellation, not a checklist.</h2>
+            <div class="skills__grid" id="skills-grid"></div>
+            <div class="process" id="process-strip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT V — CONTACT -->
+      <section class="act" id="act-contact" data-act="contact" aria-label="Contact">
+        <div class="wrap">
+          <div class="contact__signal" aria-hidden="true"></div>
+          <p class="eyebrow" style="justify-content:center">04 — Contact</p>
+          <h2 class="contact__title gradient-text" id="contact-title"></h2>
+          <p class="body" id="contact-sub" style="text-align:center;max-width:44ch"></p>
+          <a class="contact__email" id="contact-email" href="#"></a>
+
+          <!-- transmission console — composes a mailto with no backend (ui/transmission.js) -->
+          <form class="transmission reveal" id="transmission" aria-label="Send a message">
+            <span class="transmission__caret mono" aria-hidden="true">&gt;</span>
+            <input class="transmission__input mono" id="transmission-input" type="text" autocomplete="off" aria-label="Your message" />
+            <button class="btn btn--key transmission__send magnetic" type="submit">Send transmission ↗</button>
+          </form>
+
+          <div class="contact__socials" id="contact-socials"></div>
+          <p class="mono contact__localtime" id="contact-localtime" aria-hidden="true"></p>
+          <p class="footer" id="footer"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

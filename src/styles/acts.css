@@ -1,0 +1,210 @@
+/* acts.css — per-act layout specifics */
+
+/* ===== ACT I — HOOK ===== */
+#act-hook .hero { position: relative; }
+.hero__kicker { margin-bottom: 1.4rem; }
+.hero__title {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: var(--step-4); line-height: 0.92; letter-spacing: -0.02em;
+  margin: 0.2em 0 0.35em;
+}
+.hero__title .line { display: block; overflow: hidden; }
+/* No will-change here: composited .char layers break the parent .gradient-text's
+   background-clip:text in Chromium — the second title line paints invisible. */
+.hero__title .char { display: inline-block; }
+.hero__role {
+  font-family: var(--font-mono); font-size: var(--step-1); color: var(--key);
+  letter-spacing: 0.02em;
+}
+.hero__role .caret { color: var(--key); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.hero__tagline { margin-top: 1rem; color: var(--muted); font-size: var(--step-0); max-width: 40ch; }
+.hero__cta { display: flex; gap: 1rem; margin-top: 2.2rem; flex-wrap: wrap; }
+
+/* portrait glow disc that the CSS-fallback spotlight rides on (also frames the webgl portrait) */
+.hero__portrait-hint {
+  position: absolute; right: 4%; top: 50%; translate: 0 -50%;
+  width: min(38vw, 420px); aspect-ratio: 3 / 4;
+  border-radius: 12px; pointer-events: none;
+  /* only visible in CSS-fallback mode (see .no-webgl) */
+  display: none;
+}
+.no-webgl .hero__portrait-hint {
+  display: block;
+  background-image: var(--portrait-src);
+  background-size: cover; background-position: center;
+  filter: grayscale(0.6) brightness(0.8) contrast(1.15);
+  -webkit-mask-image: radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(0,0,0,1) 0%, rgba(0,0,0,0.15) 60%, transparent 78%);
+  mask-image: radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(0,0,0,1) 0%, rgba(0,0,0,0.15) 60%, transparent 78%);
+}
+
+/* ===== ACT II — ABOUT ===== */
+#act-about .bio p + p { margin-top: 1rem; }
+.about__panel { padding: 1.5rem 1.6rem; }
+.about__panel h3 { font-family: var(--font-display); font-size: var(--step-1); margin-bottom: 0.4rem; }
+.about__edu { margin-top: 1.4rem; font-family: var(--font-mono); font-size: var(--step--1); color: var(--muted); }
+.about__edu b { color: var(--paper); display: block; font-weight: 600; }
+.about__stats { margin-top: 2rem; }
+.ghost-initials {
+  position: absolute; right: 0; top: 8%; z-index: -1;
+  font-family: var(--font-display); font-weight: 800; font-size: 30vw; line-height: 1;
+  color: var(--accent); opacity: 0.06; pointer-events: none; user-select: none;
+}
+
+/* ===== ACT III — WORK (pinned horizontal reel) =====
+   The section is tall; .work-pin sticks for the whole span while the
+   track translates horizontally with scroll progress (see act3-work.js). */
+#act-work.act--pin {
+  min-height: 260vh;
+  padding-block: 0;
+  display: block;
+}
+.work-pin {
+  position: sticky; top: 0;
+  height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  overflow: hidden;
+}
+.reel { position: relative; }
+@media (max-width: 720px) {
+  /* on small screens: no pin, natural vertical stack scrolls horizontally by touch */
+  #act-work.act--pin { min-height: 100vh; }
+  .work-pin { position: static; height: auto; padding-block: clamp(4rem, 12vh, 9rem); }
+  .reel__track { overflow-x: auto; padding-bottom: 1rem; }
+}
+.reel__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.8rem; }
+.reel__count { font-family: var(--font-mono); color: var(--muted); }
+.reel__track {
+  --spread: 1; /* 0 = deck closed (only card 0 shows), 1 = fully dealt; act3-work.js drives it */
+  display: flex; gap: clamp(1rem, 3vw, 2rem);
+  will-change: transform;
+}
+/* deck of cards: two geometries blended by --spread.
+   Closed  (--spread→0): --sx/--sy/--sr collapse every card onto card 0 with a
+   small peek + alternating rotation, back cards shrink slightly (--i depth).
+   Dealt   (--spread→1): --d (signed distance from the focused card) fans the
+   row — rotation away from center, a slight droop + shrink with distance
+   (d² keeps it symmetric without needing CSS abs()) and stacking order.
+   The transform transition is what animates the deal on hover/scroll. */
+.proj {
+  --d: 0; --i: 0; --sx: 0px; --sy: 0px; --sr: 0deg;
+  flex: 0 0 min(78vw, 460px);
+  padding: 1.6rem 1.7rem;
+  min-height: 340px;
+  display: flex; flex-direction: column;
+  transform-origin: center 120%;
+  transform:
+    translate(calc(var(--sx) * (1 - var(--spread, 1))), calc(var(--sy) * (1 - var(--spread, 1))))
+    rotate(calc(var(--sr) * (1 - var(--spread, 1)) + var(--d) * 2.4deg * var(--spread, 1)))
+    translateY(calc(min(var(--d) * var(--d), 9) * 5px * var(--spread, 1)))
+    scale(calc(1 - min(var(--d) * var(--d), 9) * 0.02 * var(--spread, 1) - var(--i) * 0.04 * (1 - var(--spread, 1))));
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7);
+  z-index: calc(50 - min(var(--d) * var(--d), 48));
+  transition: opacity 0.4s, transform 0.55s var(--ease-out), border-color 0.35s, box-shadow 0.35s;
+}
+.proj:not(:first-child) { margin-left: clamp(-3.2rem, -5vw, -1.8rem); }
+.proj.is-dim { opacity: 0.55; }
+.proj:hover { z-index: 60; }
+@media (max-width: 720px) {
+  .proj { transform: none; margin-left: 0; box-shadow: none; z-index: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proj { transform: none; margin-left: 0; }
+}
+.proj__no { font-family: var(--font-mono); font-size: var(--step-2); color: var(--accent); opacity: 0.5; }
+.proj__title { font-family: var(--font-display); font-size: var(--step-1); margin: 0.4rem 0 0.6rem; }
+.proj__blurb { color: var(--muted); flex: 1; }
+.proj__highlights { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.9rem 0 0.2rem; }
+.proj__highlights li {
+  display: flex; align-items: center; gap: 0.6em;
+  font-family: var(--font-mono); font-size: var(--step--1); color: var(--paper);
+}
+.proj__highlights li::before {
+  content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--key); box-shadow: 0 0 6px var(--key);
+}
+.proj__metric { font-family: var(--font-mono); font-size: var(--step--1); color: var(--key); margin: 0.8rem 0; }
+.proj__links { display: flex; gap: 1rem; margin-top: 0.6rem; }
+.proj__links a { font-family: var(--font-mono); font-size: var(--step--1); color: var(--paper); border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
+.proj__links a[aria-disabled='true'] { color: var(--muted); border-color: var(--hairline); pointer-events: none; }
+
+/* ===== ACT IV — SKILLS ===== */
+.skills__grid { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.6rem; max-width: 720px; }
+.skill {
+  --b: 0.7;
+  display: inline-flex; align-items: center; gap: 0.55em;
+  padding: 0.55em 1em; border-radius: 999px;
+  border: 1px solid var(--panel-brd); background: var(--panel);
+  font-size: var(--step-0);
+  transition: transform 0.3s var(--ease-out), border-color 0.3s, box-shadow 0.3s;
+}
+.skill .node { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 calc(6px + var(--b) * 10px) var(--accent); }
+.skill:hover { transform: translateY(-3px) scale(1.04); border-color: var(--accent); box-shadow: 0 10px 30px -12px var(--accent); }
+.process {
+  display: flex; align-items: center; gap: 0; margin-top: 2.4rem; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.process .step { color: var(--muted); transition: color 0.4s; }
+.process .step.is-lit { color: var(--key); }
+.process .arrow { color: var(--accent); margin: 0 0.8em; opacity: 0.6; }
+
+/* ===== ACT V — CONTACT ===== */
+#act-contact { text-align: center; align-items: center; }
+#act-contact .wrap { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; }
+.contact__title { font-family: var(--font-display); font-size: var(--step-3); }
+
+/* traveling waveform — the "signal" the contact section is transmitting */
+.contact__signal {
+  width: min(90vw, 620px); height: 40px;
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='46' viewBox='0 0 220 46'%3E%3Cpath d='M0,23 Q13.75,4 27.5,23 T55,23 T82.5,23 T110,23 T137.5,23 T165,23 T192.5,23 T220,23' fill='none' stroke='%23FFB25A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 220px 46px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
+  animation: signal-drift 3.2s linear infinite;
+}
+@keyframes signal-drift { from { background-position-x: 0; } to { background-position-x: -220px; } }
+@media (prefers-reduced-motion: reduce) { .contact__signal { animation: none; } }
+
+/* transmission console — mailto composer (ui/transmission.js) */
+.transmission {
+  display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;
+  width: min(90vw, 560px);
+  padding: 0.85em 0.6em 0.85em 1.1em;
+  border: 1px solid var(--panel-brd); background: var(--panel);
+  border-radius: 999px; backdrop-filter: blur(10px);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.transmission:focus-within { border-color: var(--key); box-shadow: 0 0 30px -10px var(--key); }
+.transmission__caret { color: var(--key); font-size: var(--step-0); }
+.transmission__input {
+  flex: 1 1 160px; min-width: 0;
+  background: none; border: none; outline: none;
+  font-size: var(--step--1); color: var(--paper);
+}
+.transmission__input::placeholder { color: var(--muted); }
+.transmission__send { flex: none; margin-left: auto; }
+@media (max-width: 560px) {
+  .transmission { border-radius: 18px; justify-content: center; }
+  .transmission__send { flex: 1 0 100%; justify-content: center; margin-left: 0; }
+}
+
+.contact__localtime { display: flex; align-items: center; gap: 0.55em; font-size: var(--step--1); color: var(--muted); }
+.contact__localtime::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--key); box-shadow: 0 0 6px var(--key);
+}
+.contact__email {
+  font-family: var(--font-display); font-size: clamp(1.6rem, 5vw, 3.4rem); font-weight: 800;
+  position: relative; display: inline-block;
+}
+.contact__email::after {
+  content: ''; position: absolute; left: 0; bottom: -4px; height: 3px; width: 100%;
+  background: var(--key); transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease-out);
+}
+.contact__email:hover::after { transform: scaleX(1); }
+.contact__socials { display: flex; gap: 1.4rem; }
+.contact__socials a { font-family: var(--font-mono); color: var(--muted); transition: color 0.3s, transform 0.3s; }
+.contact__socials a:hover { color: var(--key); transform: translateY(-2px); }
+.footer { font-family: var(--font-mono); font-size: var(--step--1); color: var(--muted); margin-top: 2rem; }
