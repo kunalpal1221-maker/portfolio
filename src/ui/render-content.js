@@ -27,8 +27,6 @@ export function renderContent() {
     `<a class="btn btn--key magnetic" href="#act-work">View the work</a>` +
     `<a class="btn btn--ghost magnetic" href="${profile.resume}" target="_blank" rel="noopener">Résumé</a>`;
 
-  // expose portrait to CSS fallback
-  document.documentElement.style.setProperty('--portrait-src', `url("${profile.portrait}")`);
 
   // ---- ACT II about ----
   el('about-heading').textContent = about.heading;

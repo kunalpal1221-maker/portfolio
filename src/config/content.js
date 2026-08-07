@@ -15,9 +15,7 @@ export const profile = {
     { label: 'GitHub', href: 'https://github.com/kunalpal1221-maker' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kunal-pal-95937b322/' },
   ],
-  // Dark, high-contrast portrait (~1200×1500). Ships as an SVG placeholder.
-  portrait: 'assets/portrait.svg', // TODO(swap): replace with your real photo (jpg/png works too)
-  resume: 'assets/resume.pdf',     // TODO(swap): drop in your real resume
+  resume: 'assets/resume.pdf',
 };
 
 export const about = {
@@ -29,7 +27,7 @@ export const about = {
   // Counting stats (count up on scroll-enter). value is the target integer.
   stats: [
     { value: 5, label: 'Core domains' },
-    { value: 3, label: 'Projects shipped' },       // TODO(swap): real count
+    { value: 3, label: 'Projects shipped' },
     { value: 2027, label: 'Graduating', raw: true }, // raw = don't format/animate as count
   ],
   education: {
@@ -45,41 +43,41 @@ export const about = {
 // swap the TODO(swap) placeholders without touching act3-work.js or the CSS.
 export const projects = [
   {
-    id: 'toxicity',
-    title: 'Toxicity Analysis',
-    blurb: 'Filters toxic text from social-media streams in real time.',
+    id: 'erp-boq',
+    title: 'AI-Embedded ERP — Blueprint to BOQ',
+    blurb: 'Auto-generates Bills of Quantities straight from floor-layout blueprints.',
     highlights: [
-      'Real-time inference on live text streams',
-      'Transformer-based toxicity classifier',
+      'YOLOv8 + Tesseract OCR + LoRA-fine-tuned Llama 3B pipeline',
+      'Eliminated 80% of manual audit effort',
     ],
-    stack: ['Python', 'NLP', 'Transformers'],
-    metric: 'Content-moderation pipeline',
-    live: '',                                  // TODO(swap)
-    code: '',                                  // TODO(swap)
-  },
-  {
-    id: 'project-2',
-    title: 'Project Two',                      // TODO(swap)
-    blurb: 'One-sentence description of what it does.',
-    highlights: [
-      'Key result — swap in real metric',
-      'Key detail — swap in real metric',
-    ],
-    stack: ['PyTorch', 'CV'],
-    metric: 'Placeholder',
+    stack: ['YOLOv8', 'OCR', 'LoRA', 'Llama 3B'],
+    metric: '80% less manual audit effort',
     live: '',
     code: '',
   },
   {
-    id: 'project-3',
-    title: 'Project Three',                    // TODO(swap)
-    blurb: 'One-sentence description of what it does.',
+    id: 'rag-query-engine',
+    title: 'Enterprise RAG Query Engine',
+    blurb: 'Natural-language querying over business data for enterprise ERP users.',
     highlights: [
-      'Key result — swap in real metric',
-      'Key detail — swap in real metric',
+      'LangChain + Pinecone + OpenAI API RAG pipeline',
+      'Sub-3s latency, 99%+ uptime for 15–20 concurrent users',
     ],
-    stack: ['GenAI', 'RAG'],
-    metric: 'Placeholder',
+    stack: ['LangChain', 'Pinecone', 'OpenAI API', 'FastAPI'],
+    metric: 'Sub-3s latency · 99%+ uptime',
+    live: '',
+    code: '',
+  },
+  {
+    id: 'toxicity',
+    title: 'Multi-Label Toxicity Detection',
+    blurb: 'Classifies toxic text across six categories in real time.',
+    highlights: [
+      'Stacked LSTM + BERT classifier, trained on 150K+ samples',
+      'Cut false-positive rate by 18% via threshold tuning',
+    ],
+    stack: ['TensorFlow', 'LSTM', 'BERT', 'Hugging Face'],
+    metric: '150K+ samples · 6 toxicity categories',
     live: '',
     code: '',
   },

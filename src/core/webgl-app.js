@@ -7,7 +7,7 @@
 import anime from 'animejs';
 import { Stage } from './Stage.js';
 import { LightRig } from './LightRig.js';
-import { Portrait } from './Portrait.js';
+import { CursorLight } from './CursorLight.js';
 import { Backdrop } from './Backdrop.js';
 import { Nebula } from './Nebula.js';
 import { Particles } from './Particles.js';
@@ -44,7 +44,7 @@ export function initWebGL({ story }) {
 
   const stage = new Stage(canvas);
   const rig = new LightRig(stage.scene);
-  const portrait = guard('portrait', () => new Portrait(stage, rig));
+  const cursorLight = guard('cursorlight', () => new CursorLight(stage, rig));
   const backdrop = guard('backdrop', () => new Backdrop(stage.scene));
   const nebula = caps.nebula ? guard('nebula', () => new Nebula(stage.scene)) : null;
   const particles = guard('particles', () => new Particles(stage.scene));
@@ -76,7 +76,7 @@ export function initWebGL({ story }) {
   }
 
   stage.onFrame((dt, t) => {
-    portrait?.update(dt, t);
+    cursorLight?.update(dt, t);
     nebula?.update(dt, t);
     particles?.update(dt, t);
     graph?.update(dt);
@@ -101,9 +101,8 @@ export function initWebGL({ story }) {
     const mood = MOODS[id];
     if (!act || !mood) return;
 
-    // the hook stays DARK until the visitor's first move triggers the catch —
-    // don't let the act transition pre-light the face
-    const keyIntensity = id === 'hook' && portrait && !portrait.caught ? 0 : mood.keyIntensity;
+    // the hook stays DARK until the visitor's first move triggers the catch
+    const keyIntensity = id === 'hook' && cursorLight && !cursorLight.caught ? 0 : mood.keyIntensity;
     rig.toAct(act, { ...mood, keyIntensity });
     particles?.tint(act.accent);
 
@@ -136,16 +135,6 @@ export function initWebGL({ story }) {
       duration: 1400,
       easing: 'easeInOutQuad',
     });
-
-    // portrait recedes into the story after the hook, returns for the crane-out
-    if (portrait) {
-      const o = id === 'hook' ? 1 : id === 'contact' ? 0.5 : 0.22;
-      const state = { v: portrait.mat.opacity };
-      anime({
-        targets: state, v: o, duration: 1100, easing: 'easeOutQuad',
-        update: () => portrait.setOpacity(state.v),
-      });
-    }
   };
 
   applyAct(story.active);
@@ -155,5 +144,5 @@ export function initWebGL({ story }) {
   stage.start();
   initDebug({ stage, story, lightRig: rig });
   log('webgl', 'layer running');
-  return { stage, rig, portrait, particles };
+  return { stage, rig, cursorLight, particles };
 }

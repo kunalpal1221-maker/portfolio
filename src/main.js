@@ -74,30 +74,14 @@ if (caps.useWebGL) {
 }
 
 /**
- * CSS-only spotlight: the portrait hint becomes visible and a radial mask
- * follows the cursor. The "you hold the light" idea survives without WebGL.
+ * No-WebGL fallback: just fire the "caught" event immediately so the hero
+ * letter reveal (act1-hook.js) still runs without WebGL.
  */
 function cssFallback() {
   document.body.classList.add('no-webgl');
-  log('fallback', 'CSS spotlight mode', { webgl: caps.webgl, reducedMotion: caps.reducedMotion });
+  log('fallback', 'no-WebGL mode', { webgl: caps.webgl, reducedMotion: caps.reducedMotion });
 
-  const hint = document.querySelector('.hero__portrait-hint');
-  let caught = false;
-  if (hint && !caps.coarsePointer && !caps.reducedMotion) {
-    window.addEventListener('mousemove', (e) => {
-      const r = hint.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * 100;
-      const y = ((e.clientY - r.top) / r.height) * 100;
-      hint.style.setProperty('--spot-x', `${x}%`);
-      hint.style.setProperty('--spot-y', `${y}%`);
-      if (!caught) { caught = true; document.dispatchEvent(new CustomEvent('keylight:caught')); }
-    }, { passive: true });
-  } else {
-    // touch / reduced motion: show it lit, reveal immediately
-    hint?.style.setProperty('--spot-x', '42%');
-    hint?.style.setProperty('--spot-y', '40%');
-    document.dispatchEvent(new CustomEvent('keylight:caught'));
-  }
+  document.dispatchEvent(new CustomEvent('keylight:caught'));
 
   initDebug({ stage: null, story, lightRig: null });
 }

@@ -21,22 +21,6 @@
 .hero__tagline { margin-top: 1rem; color: var(--muted); font-size: var(--step-0); max-width: 40ch; }
 .hero__cta { display: flex; gap: 1rem; margin-top: 2.2rem; flex-wrap: wrap; }
 
-/* portrait glow disc that the CSS-fallback spotlight rides on (also frames the webgl portrait) */
-.hero__portrait-hint {
-  position: absolute; right: 4%; top: 50%; translate: 0 -50%;
-  width: min(38vw, 420px); aspect-ratio: 3 / 4;
-  border-radius: 12px; pointer-events: none;
-  /* only visible in CSS-fallback mode (see .no-webgl) */
-  display: none;
-}
-.no-webgl .hero__portrait-hint {
-  display: block;
-  background-image: var(--portrait-src);
-  background-size: cover; background-position: center;
-  filter: grayscale(0.6) brightness(0.8) contrast(1.15);
-  -webkit-mask-image: radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(0,0,0,1) 0%, rgba(0,0,0,0.15) 60%, transparent 78%);
-  mask-image: radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(0,0,0,1) 0%, rgba(0,0,0,0.15) 60%, transparent 78%);
-}
 
 /* ===== ACT II — ABOUT ===== */
 #act-about .bio p + p { margin-top: 1rem; }

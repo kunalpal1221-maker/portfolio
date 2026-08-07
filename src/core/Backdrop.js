@@ -1,8 +1,8 @@
 /**
- * Backdrop.js — a dark wall floating behind the portrait that catches the
- * key light's cone and the portrait's real cast shadow. Edges fade out via
- * an alpha map so it melts into the CSS background stack instead of ending
- * in a hard rectangle. This is what turns "lit plane" into "lit room".
+ * Backdrop.js — a dark wall floating behind the key light that catches its
+ * cone. Edges fade out via an alpha map so it melts into the CSS background
+ * stack instead of ending in a hard rectangle. This is what turns
+ * "lit plane" into "lit room".
  */
 import * as THREE from 'three';
 import anime from 'animejs';
@@ -21,7 +21,7 @@ export class Backdrop {
       depthWrite: false,        // it's an atmosphere piece, not an occluder
     });
     this.mesh = new THREE.Mesh(geo, this.mat);
-    this.mesh.position.set(0.7, 0, -1.4); // behind the portrait (z=0)
+    this.mesh.position.set(0.7, 0, -1.4); // behind the key light's focal plane (z=0)
     if (caps.shadows) this.mesh.receiveShadow = true;
     scene.add(this.mesh);
   }

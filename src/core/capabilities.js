@@ -42,7 +42,7 @@ export const caps = {
   maxDPR: tier === 'low' ? 1 : 2,
   particleCount: reducedMotion ? 0 : tier === 'low' ? 400 : tier === 'high' ? 1500 : 900,
   bloom: useWebGL && tier !== 'low',
-  // real shadow maps (key light + portrait + backdrop) — too costly on low tier
+  // real shadow maps (key light + backdrop) — too costly on low tier
   shadows: useWebGL && tier !== 'low',
   shadowMapSize: tier === 'high' ? 2048 : 1024,
   // the fbm nebula background plane (fragment-shader cost scales with pixels)

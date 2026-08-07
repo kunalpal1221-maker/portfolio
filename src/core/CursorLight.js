@@ -1,16 +1,14 @@
 /**
- * Portrait.js — the shadowed face on a plane, lit by the cursor-driven key light.
- * Raycasts the pointer onto the z=0 plane so the light aims exactly under the cursor.
+ * CursorLight.js — aims the key light at the cursor.
+ * Raycasts the pointer onto the z=0 plane so the light lands exactly under it.
  * The aim is critically-damped (lerped) so the light has physical lag.
  * Touch / reduced-motion devices get a slow automatic light-sweep instead;
  * pointer devices get the same sweep whenever `keylight:idle` reports idleness.
  */
 import * as THREE from 'three';
-import { profile } from '../config/content.js';
 import caps from './capabilities.js';
-import { log, warn } from './log.js';
 
-export class Portrait {
+export class CursorLight {
   constructor(stage, lightRig) {
     this.stage = stage;
     this.rig = lightRig;
@@ -25,20 +23,6 @@ export class Portrait {
     this.aimC = new THREE.Vector2(0.95, 0);
     this._idle = false;
 
-    // portrait mesh (slightly right of center; hero copy sits on the left)
-    const geo = new THREE.PlaneGeometry(2.2, 2.75);
-    this.mat = new THREE.MeshStandardMaterial({
-      color: 0xffffff, roughness: 0.85, metalness: 0.0,
-      transparent: true, opacity: 1,
-    });
-    this.mesh = new THREE.Mesh(geo, this.mat);
-    this.mesh.position.set(0.95, 0, 0);
-    if (caps.shadows) this.mesh.castShadow = true; // silhouette falls on the backdrop
-    stage.scene.add(this.mesh);
-
-    this._loadTexture();
-
-    // aim + reveal
     if (caps.coarsePointer || caps.reducedMotion) {
       this._autoSweep();                 // no pointer → sweep the light + reveal
     } else {
@@ -46,28 +30,6 @@ export class Portrait {
       // ambient auto-play: after the visitor goes quiet, the light wanders on its own
       document.addEventListener('keylight:idle', (e) => { this._idle = !!e.detail?.idle; });
     }
-  }
-
-  _loadTexture() {
-    new THREE.TextureLoader().load(
-      profile.portrait,
-      (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        this.mat.map = tex;
-        this.mat.needsUpdate = true;
-        if (caps.shadows) {
-          // shadow the silhouette, not the quad — depth pass must respect alpha
-          this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({
-            depthPacking: THREE.RGBADepthPacking,
-            map: tex,
-            alphaTest: 0.4,
-          });
-        }
-        log('portrait', 'texture loaded');
-      },
-      undefined,
-      (err) => warn('portrait', 'texture failed, using flat plane', err)
-    );
   }
 
   _screenToPlane(clientX, clientY) {
@@ -114,7 +76,4 @@ export class Portrait {
     this.aimC.lerp(this.aimT, k);
     this.rig.aim(this.aimC.x, this.aimC.y);
   }
-
-  /** Act transitions can fade / shift the portrait. */
-  setOpacity(o) { this.mat.opacity = o; }
 }

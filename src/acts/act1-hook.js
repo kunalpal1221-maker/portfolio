@@ -1,7 +1,7 @@
 /**
  * act1-hook.js — the hero reveal.
  * Characters of the name start hidden; when the key light "catches"
- * (keylight:caught event from Portrait, or the CSS-fallback first mousemove,
+ * (keylight:caught event from CursorLight, or the no-WebGL fallback,
  * or a 2.5s safety timeout — whichever comes first) they cascade in.
  */
 import anime from 'animejs';
